@@ -1,0 +1,26 @@
+# Core ML dependencies
+torch==2.6.0
+transformers==4.46.3
+tokenizers==0.20.3
+safetensors>=0.4.0
+einops
+addict
+easydict
+
+# Flash attention (for GPU inference)
+# Note: Install separately with: pip install flash-attn==2.7.3 --no-build-isolation
+
+# Web framework
+streamlit>=1.28.0
+
+# PDF processing
+pdf2image>=1.16.0
+Pillow>=10.0.0
+
+# Document export formats
+fpdf2>=2.7.0
+python-docx>=1.0.0
+markdown>=3.5.0
+
+# Utilities
+python-multipart>=0.0.6

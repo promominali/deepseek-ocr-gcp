@@ -1,0 +1,52 @@
+steps:
+  # Build the container image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/deepseek-ocr:$COMMIT_SHA'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/deepseek-ocr:latest'
+      - '.'
+
+  # Push the container image to Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'gcr.io/$PROJECT_ID/deepseek-ocr:$COMMIT_SHA'
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'gcr.io/$PROJECT_ID/deepseek-ocr:latest'
+
+  # Deploy to Cloud Run with GPU
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'deepseek-ocr'
+      - '--image=gcr.io/$PROJECT_ID/deepseek-ocr:$COMMIT_SHA'
+      - '--region=$_REGION'
+      - '--platform=managed'
+      - '--allow-unauthenticated'
+      - '--gpu=1'
+      - '--gpu-type=nvidia-l4'
+      - '--memory=16Gi'
+      - '--cpu=4'
+      - '--timeout=600'
+      - '--concurrency=1'
+      - '--min-instances=0'
+      - '--max-instances=3'
+
+substitutions:
+  _REGION: us-central1
+
+images:
+  - 'gcr.io/$PROJECT_ID/deepseek-ocr:$COMMIT_SHA'
+  - 'gcr.io/$PROJECT_ID/deepseek-ocr:latest'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: 'E2_HIGHCPU_8'
